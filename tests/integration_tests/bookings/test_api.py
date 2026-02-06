@@ -16,9 +16,7 @@ from src.utils.db_manager import DBManager
         (1, "2024-08-07", "2024-08-25", 200),
     ],
 )
-async def test_add_booking(
-    room_id, date_from, date_to, status_code, db, authenticated_ac
-):
+async def test_add_booking(room_id, date_from, date_to, status_code, db, authenticated_ac):
     response = await authenticated_ac.post(
         "/bookings",
         json={

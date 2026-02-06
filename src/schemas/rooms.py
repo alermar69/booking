@@ -4,7 +4,6 @@ from src.schemas.facilities import Facility
 
 
 class RoomAddRequest(BaseModel):
-
     title: str
     description: str | None = None
     price: int

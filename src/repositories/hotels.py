@@ -22,13 +22,8 @@ class HotelsRepository(BaseRepository):
         limit,
         offset,
     ) -> list[Hotel]:
-
         rooms_ids_to_get = rooms_ids_for_bookings(date_from, date_to)
-        hotels_ids_to_get = (
-            select(RoomsOrm.hotel_id)
-            .select_from(RoomsOrm)
-            .filter(RoomsOrm.id.in_(rooms_ids_to_get))
-        )
+        hotels_ids_to_get = select(RoomsOrm.hotel_id).select_from(RoomsOrm).filter(RoomsOrm.id.in_(rooms_ids_to_get))
 
         query = select(HotelsOrm).filter(HotelsOrm.id.in_(hotels_ids_to_get))
 
@@ -36,16 +31,12 @@ class HotelsRepository(BaseRepository):
             query = query.filter(func.lower(HotelsOrm.title).like(f"%{title.lower()}%"))
 
         if location:
-            query = query.filter(
-                func.lower(HotelsOrm.location).contains(location.lower())
-            )
+            query = query.filter(func.lower(HotelsOrm.location).contains(location.lower()))
 
         query = query.limit(limit).offset(offset)
         result = await self.session.execute(query)
 
-        return [
-            self.mapper.map_to_domain_entity(hotel) for hotel in result.scalars().all()
-        ]
+        return [self.mapper.map_to_domain_entity(hotel) for hotel in result.scalars().all()]
 
     # async def get_all(self, location, title, limit, offset) -> list[Hotel]:
     #     query = select(HotelsOrm)

@@ -19,26 +19,17 @@ class RoomsRepository(BaseRepository):
         date_from: date,
         date_to: date,
     ):
-
         rooms_ids_to_get = rooms_ids_for_bookings(date_from, date_to, hotel_id)
 
         query = (
-            select(self.model)
-            .options(selectinload(self.model.facilities))
-            .filter(RoomsOrm.id.in_(rooms_ids_to_get))
+            select(self.model).options(selectinload(self.model.facilities)).filter(RoomsOrm.id.in_(rooms_ids_to_get))
         )
         result = await self.session.execute(query)
 
-        return [
-            RoomDataWithRelsMapper.map_to_domain_entity(model) for model in result.scalars().all()
-        ]
+        return [RoomDataWithRelsMapper.map_to_domain_entity(model) for model in result.scalars().all()]
 
     async def get_one_or_none_with_rels(self, **filter_by):
-        query = (
-            select(self.model)
-            .options(selectinload(self.model.facilities))
-            .filter_by(**filter_by)
-        )
+        query = select(self.model).options(selectinload(self.model.facilities)).filter_by(**filter_by)
         result = await self.session.execute(query)
         model = result.scalars().one_or_none()
         if model is None:

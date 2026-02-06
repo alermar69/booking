@@ -30,9 +30,7 @@ def resize_image(image_path: str):
     # Проходим по каждому размеру
     for size in sizes:
         # Сжимаем изображение
-        img_resized = img.resize(
-            (size, int(img.height * (size / img.width))), Image.Resampling.LANCZOS
-        )
+        img_resized = img.resize((size, int(img.height * (size / img.width))), Image.Resampling.LANCZOS)
 
         # Формируем имя нового файла
         new_file_name = f"{name}_{size}px{ext}"
@@ -43,9 +41,7 @@ def resize_image(image_path: str):
         # Сохраняем изображение
         img_resized.save(output_path)
 
-    print(
-        f"Изображение сохранено в следующих размерах: {sizes} в папке {output_folder}"
-    )
+    print(f"Изображение сохранено в следующих размерах: {sizes} в папке {output_folder}")
 
 
 async def get_bookings_with_today_helper():

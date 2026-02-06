@@ -37,7 +37,6 @@ async def login_user(
     data: UserRequestAdd,
     response: Response,
 ):
-
     user = await db.users.get_user_with_hashed_password(
         email=data.email,
     )

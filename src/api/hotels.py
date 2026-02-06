@@ -104,9 +104,7 @@ async def create_fake_hotels(
     db: DBDep,
 ):
     fake = Faker("ru-RU")
-    values_hotels = [
-        {"title": fake.company(), "location": fake.address()} for i in range(20)
-    ]
+    values_hotels = [{"title": fake.company(), "location": fake.address()} for i in range(20)]
 
     add_hotel_stmt = insert(HotelsOrm).values(values_hotels)
     await db.session.execute(add_hotel_stmt)
