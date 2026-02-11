@@ -1,51 +1,26 @@
 from datetime import date
 
-from sqlalchemy import select, func
+from sqlalchemy import select, func, Select, Subquery
 
-from src.models import RoomsOrm, BookingsOrm
+from src.models.bookings import BookingsOrm
+from src.models.rooms import RoomsOrm
 
 
-def rooms_ids_for_bookings(
+def rooms_ids_for_booking(
     date_from: date,
     date_to: date,
     hotel_id: int | None = None,
-):
-    """
-    with rooms_count as (
-        select room_id, count(*) as rooms_booked from bookings
-        where date_from <= '2025-11-07' and date_to >= '2025-08-01'
-        group by room_id
-    ),
-    rooms_left_table as (
-        select rooms.id as room_id, quantity - coalesce(rooms_booked, 0) as rooms_left from rooms
-        left join rooms_count on rooms.id = rooms_count.room_id
-    )
-    select * from rooms_left_table
-    where rooms_left > 0 and room_id in (select id from rooms where hotel_id = 14)
-    """
-
-    """
-        !with rooms_count as (
-            select room_id, count(*) as rooms_booked from bookings
-            where date_from <= '2025-11-07' and date_to >= '2025-08-01'
-            group by room_id
-        ),
-    """
-
+) -> Select:
     rooms_count = (
         select(BookingsOrm.room_id, func.count("*").label("rooms_booked"))
         .select_from(BookingsOrm)
-        .filter(BookingsOrm.date_from >= date_from, BookingsOrm.date_to <= date_to)
-        .group_by(BookingsOrm.room_id)
-        .cte("rooms_count")
-    )
-
-    """
-        ! rooms_left_table as (
-            select rooms.id as room_id, quantity - coalesce(rooms_booked, 0) as rooms_left from rooms
-            left join rooms_count on rooms.id = rooms_count.room_id
+        .filter(
+            BookingsOrm.date_from <= date_to,
+            BookingsOrm.date_to >= date_from,
         )
-    """
+        .group_by(BookingsOrm.room_id)
+        .cte(name="rooms_count")
+    )
 
     rooms_left_table = (
         select(
@@ -57,27 +32,18 @@ def rooms_ids_for_bookings(
         .cte(name="rooms_left_table")
     )
 
-    """
-    !select * from rooms_left_table
-    where rooms_left > 0 and room_id in (select id from rooms where hotel_id = 14)
-    """
-
-    #  (select id from rooms where hotel_id = 14)
     rooms_ids_for_hotel = select(RoomsOrm.id).select_from(RoomsOrm)
     if hotel_id is not None:
         rooms_ids_for_hotel = rooms_ids_for_hotel.filter_by(hotel_id=hotel_id)
-    rooms_ids_for_hotel = rooms_ids_for_hotel.subquery(name="rooms_ids_for_hotel")
+
+    rooms_ids_for_hotel_subq: Subquery = rooms_ids_for_hotel.subquery(name="rooms_ids_for_hotel")
 
     rooms_ids_to_get = (
         select(rooms_left_table.c.room_id)
         .select_from(rooms_left_table)
         .filter(
             rooms_left_table.c.rooms_left > 0,
-            # and room_id in (select id from rooms where hotel_id = 14)
-            rooms_left_table.c.room_id.in_(rooms_ids_for_hotel),
+            rooms_left_table.c.room_id.in_(rooms_ids_for_hotel_subq),  # type: ignore
         )
     )
-
-    # print(rooms_ids_to_get.compile(bind=engine, compile_kwargs={"literal_binds": True}))
-
     return rooms_ids_to_get

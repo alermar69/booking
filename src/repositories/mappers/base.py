@@ -1,21 +1,22 @@
-from typing import TypeVar
+from typing import TypeVar, Type
 
 from pydantic import BaseModel
+from sqlalchemy import Row, RowMapping
 
 from src.database import Base
 
-DBModelType = TypeVar("DBModelType", bound=Base)
-ShemaType = TypeVar("ShemaType", bound=BaseModel)
+
+SchemaType = TypeVar("SchemaType", bound=BaseModel)
 
 
 class DataMapper:
-    db_model: DBModelType = None
-    shema: ShemaType = None
+    db_model: Type[Base]
+    schema: Type[SchemaType]
 
     @classmethod
-    def map_to_domain_entity(cls, data: DBModelType) -> ShemaType:
-        return cls.shema.model_validate(data, from_attributes=True)
+    def map_to_domain_entity(cls, data: Base | dict | Row | RowMapping) -> SchemaType:
+        return cls.schema.model_validate(data, from_attributes=True)
 
     @classmethod
-    def map_to_persistence_entity(cls, data: ShemaType) -> DBModelType:
+    def map_to_persistence_entity(cls, data: BaseModel) -> Base:
         return cls.db_model(**data.model_dump())

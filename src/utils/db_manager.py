@@ -1,5 +1,5 @@
 from src.repositories.bookings import BookingsRepository
-from src.repositories.facilties import FacilitiesRepository, RoomsFacilitiesRepository
+from src.repositories.facilities import FacilitiesRepository, RoomsFacilitiesRepository
 from src.repositories.hotels import HotelsRepository
 from src.repositories.rooms import RoomsRepository
 from src.repositories.users import UsersRepository
@@ -21,7 +21,7 @@ class DBManager:
 
         return self
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(self, *args):
         await self.session.rollback()
         await self.session.close()
 

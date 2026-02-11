@@ -1,14 +1,13 @@
-import sys
 from logging.config import fileConfig
-from pathlib import Path
 
-sys.path.append(str(Path(__file__).parent.parent.parent))
+from sqlalchemy import engine_from_config
+from sqlalchemy import pool
 
 from alembic import context
-from sqlalchemy import engine_from_config, pool
+
 from src.config import settings
 from src.database import Base
-from src.models import *
+from src.models import *  # noqa: F403
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -19,9 +19,8 @@ class RoomAdd(BaseModel):
     quantity: int
 
 
-class Room(RoomAddRequest):
+class Room(RoomAdd):
     id: int
-    hotel_id: int
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -35,32 +34,12 @@ class RoomPatchRequest(BaseModel):
     description: str | None = None
     price: int | None = None
     quantity: int | None = None
-    facilities_ids: list[int] | None = None
+    facilities_ids: list[int] = []
 
 
-class RoomPatch(RoomPatchRequest):
+class RoomPatch(BaseModel):
     hotel_id: int | None = None
-
-
-openapi_examples_rooms = {
-    "1": {
-        "summary": "Люкс",
-        "value": {
-            "title": "люкс",
-            "description": "супер номер",
-            "price": 240,
-            "quantity": 2,
-            "facilities_ids": [],
-        },
-    },
-    "2": {
-        "summary": "Стандарт",
-        "value": {
-            "title": "стандарт",
-            "description": "номер",
-            "price": 80,
-            "quantity": 3,
-            "facilities_ids": [],
-        },
-    },
-}
+    title: str | None = None
+    description: str | None = None
+    price: int | None = None
+    quantity: int | None = None

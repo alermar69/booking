@@ -1,8 +1,9 @@
-from .bookings import BookingsOrm
-from .facilites import FacilitiesOrm, RoomsFacilitiesOrm
-from .hotels import HotelsOrm
-from .rooms import RoomsOrm
-from .users import UsersOrm
+from src.models.hotels import HotelsOrm
+from src.models.rooms import RoomsOrm
+from src.models.users import UsersOrm
+from src.models.bookings import BookingsOrm
+from src.models.facilities import FacilitiesOrm
+
 
 __all__ = [
     "HotelsOrm",
@@ -10,5 +11,4 @@ __all__ = [
     "UsersOrm",
     "BookingsOrm",
     "FacilitiesOrm",
-    "RoomsFacilitiesOrm",
 ]

@@ -1,16 +1,13 @@
 import shutil
 
-from fastapi import APIRouter, UploadFile
+from fastapi import APIRouter, UploadFile, BackgroundTasks
 
+from src.services.images import ImagesService
 from src.tasks.tasks import resize_image
 
-router = APIRouter(prefix="/images", tags=["images"])
+router = APIRouter(prefix="/images", tags=["Изображения отелей"])
 
 
 @router.post("")
-def upload_image(file: UploadFile):
-    image_path = f"src/static/images/{file.filename}"
-    with open(image_path, "wb+") as image_file:
-        shutil.copyfileobj(file.file, image_file)
-
-    resize_image.delay(image_path)
+def upload_image(file: UploadFile, background_tasks: BackgroundTasks):
+    ImagesService().upload_image(file, background_tasks)

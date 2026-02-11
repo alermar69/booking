@@ -11,12 +11,10 @@ class Facility(FacilityAdd):
     model_config = ConfigDict(from_attributes=True)
 
 
-class RoomsFacilityAdd(BaseModel):
+class RoomFacilityAdd(BaseModel):
     room_id: int
-    facilities_id: int
+    facility_id: int
 
 
-class RoomsFacility(RoomsFacilityAdd):
+class RoomFacility(RoomFacilityAdd):
     id: int
-
-    model_config = ConfigDict(from_attributes=True)

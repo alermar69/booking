@@ -1,29 +1,17 @@
-async def test_get_facilities(ac):
-    response = await ac.get("/facilities")
+from httpx import AsyncClient
 
+
+async def test_get_facilities(ac: AsyncClient):
+    response = await ac.get("/facilities")
     assert response.status_code == 200
     assert isinstance(response.json(), list)
 
 
-async def test_post_facilities(ac):
+async def test_post_facilities(ac: AsyncClient):
     facility_title = "Массаж"
-
-    response = await ac.post(
-        "/facilities",
-        json={
-            "title": facility_title,
-        },
-    )
-
-    res = response.json()
-
+    response = await ac.post("/facilities", json={"title": facility_title})
     assert response.status_code == 200
+    res = response.json()
     assert isinstance(res, dict)
     assert res["data"]["title"] == facility_title
-
-
-async def test_get_bookings(authenticated_ac):
-    response = await authenticated_ac.get("/bookings/me")
-
-    assert response.status_code == 200
-    assert isinstance(response.json(), list)
+    assert "data" in res
