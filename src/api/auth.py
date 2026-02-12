@@ -1,10 +1,10 @@
-from fastapi import APIRouter, HTTPException, Response
+from fastapi import APIRouter, Response
 
 from src.api.dependencies import UserIdDep, DBDep
-from src.exceptions import ObjectAlreadyExistsException, IncorrectPasswordHTTPException, IncorrectPasswordException, \
+from src.exceptions import IncorrectPasswordHTTPException, IncorrectPasswordException, \
     EmailNotRegisteredHTTPException, EmailNotRegisteredException, UserAlreadyExistsException, \
     UserEmailAlreadyExistsHTTPException
-from src.schemas.users import UserRequestAdd, UserAdd
+from src.schemas.users import UserRequestAdd
 from src.services.auth import AuthService
 
 router = APIRouter(prefix="/auth", tags=["Авторизация и аутентификация"])
@@ -12,8 +12,8 @@ router = APIRouter(prefix="/auth", tags=["Авторизация и аутент
 
 @router.post("/register")
 async def register_user(
-    data: UserRequestAdd,
-    db: DBDep,
+        data: UserRequestAdd,
+        db: DBDep,
 ):
     try:
         await AuthService(db).register_user(data)
@@ -25,9 +25,9 @@ async def register_user(
 
 @router.post("/login")
 async def login_user(
-    data: UserRequestAdd,
-    response: Response,
-    db: DBDep,
+        data: UserRequestAdd,
+        response: Response,
+        db: DBDep,
 ):
     try:
         access_token = await AuthService(db).login_user(data)
@@ -40,10 +40,10 @@ async def login_user(
     return {"access_token": access_token}
 
 
-@router.get("/me")
+@router.get("/me", summary="👨🏼‍💻 Мой профиль")
 async def get_me(
-    user_id: UserIdDep,
-    db: DBDep,
+        user_id: UserIdDep,
+        db: DBDep,
 ):
     return await AuthService(db).get_one_or_none_user(user_id)
 
