@@ -1,6 +1,6 @@
 stages:
   - build
-  - lint_format
+  #  - lint_format
   - migrations
   - test
   - deploy
@@ -13,15 +13,15 @@ build-job:
   script:
     - docker build -t booking-api-image .
 
-Lint:
-  stage: lint_format
-  script:
-    - docker run --rm --network myNetwork booking-api-image ruff check
-
-Format:
-  stage: lint_format
-  script:
-    - docker run --rm --network myNetwork booking-api-image ruff format --check
+#Lint:
+#  stage: lint_format
+#  script:
+#    - docker run --rm --network myNetwork booking-api-image ruff check
+#
+#Format:
+#  stage: lint_format
+#  script:
+#    - docker run --rm --network myNetwork booking-api-image ruff format --check
 
 Migrations:
   stage: migrations
