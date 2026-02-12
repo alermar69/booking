@@ -41,7 +41,16 @@ docker run --name booking_nginx \
 
 docker run --name booking_nginx \
 --volume ./nginx.conf:/etc/nginx/nginx.conf \
---volume /etc/letsencrypt:/etc/letsencrypt \
---volume /var/lib/letsencrypt:/var/lib/letsencrypt \
+--volume /etc/ssl:/etc/ssl \
+--volume /var/lib/ssl:/var/lib/ssl \
 --network=myNetwork \
---rm -p 80:80 -p 443:443 nginx 
+-d -p 80:80 -p 443:443 nginx
+
+docker run -d --name gitlab-runner --restart always \
+-v /srv/gitlab-runner/config:/etc/gitlab-runner \
+-v /var/run/docker.sock:/var/run/docker.sock \
+gitlab/gitlab-runner:alpine
+
+docker run --rm -it -v /srv/gitlab-runner/config:/etc/gitlab-runner gitlab/gitlab-runner:alpine register
+
+volumes = ["/var/run/docker.sock:/var/run/docker.sock", "/cache"]
